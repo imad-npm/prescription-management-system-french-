@@ -8,10 +8,18 @@
         <x-action-button type="link" :href="route('patients.create')" color="primary" text="+ Ajouter un Patient" />
     </div>
 
-    <x-search-bar
-        :action="route('patients.index')"
-        placeholder="Rechercher un patient..."
-    />
+    <div class="mb-4">
+        <form id="combined-filter-form" action="{{ route('patients.index') }}" method="GET" class="flex items-end space-x-2">
+            <div class="flex-grow">
+                <x-search-input name="search" :placeholder="'Rechercher un patient...'" :value="request('search')" />
+            </div>
+            <x-form-group type="date" name="date_naissance" label="Date de Naissance" :value="request('date_naissance')" class="flex-shrink-0" />
+            <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition">Rechercher</button>
+            @if(request('search') || request('date_naissance'))
+                <a href="{{ route('patients.index', request()->except(['search', 'date_naissance'])) }}" class="text-neutral-500 hover:text-neutral-700 px-4 py-2">Effacer</a>
+            @endif
+        </form>
+    </div>
 
     <x-card>
         <x-table>
@@ -32,7 +40,7 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $patient->email }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $patient->telephone }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $patient->date_naissance }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $patient->date_naissance ? \Carbon\Carbon::parse($patient->date_naissance)->format('d/m/Y') : '' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <x-action-button type="link" :href="route('patients.show', $patient)" color="primary" text="Voir" class="text-primary-600 hover:text-primary-900" />
                             <x-action-button type="link" :href="route('patients.edit', $patient)" color="secondary" text="Modifier" ml="ml-4" class="text-secondary-600 hover:text-secondary-900" />
@@ -47,4 +55,5 @@
             </x-slot>
         </x-table>
     </x-card>
-</x-app-layout>
+
+    </x-app-layout>

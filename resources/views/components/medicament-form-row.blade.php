@@ -17,12 +17,12 @@
         name="medicaments[{{ $index }}][id]"
         label="Médicament"
         type="select"
-        :options="$medicaments->pluck('nom', 'id')->map(function($name, $id) use ($medicaments) {
-            $med = $medicaments->firstWhere('id', $id);
-            return $name . ' (' . $med['dosage'] . ' ' . $med['forme'] . ')';
-        })->prepend('-- Sélectionner un médicament --', '')->all()"
+        :options="$medicaments->mapWithKeys(fn($med) => [
+            $med['id'] => $med['nom'] . ' (' . $med['dosage'] . ' ' . $med['forme'] . ')'
+        ])->prepend('-- Sélectionner un médicament --', '')->all()"
         value="{{ old('medicaments.' . $index . '.id', $selectedMedicament) }}"
         required="true"
+        class="medicament-select" {{-- Add a class to target with Select2 --}}
     />
 
     <x-form-group

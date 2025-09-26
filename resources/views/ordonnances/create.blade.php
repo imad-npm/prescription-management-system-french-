@@ -65,6 +65,8 @@
         const allMedicaments = @json($medicaments);
         const templateDataUrl = "{{ route('ordonnance-templates.data', ':templateId') }}";
 
+        console.log('allMedicaments:', allMedicaments); // Debugging allMedicaments
+
         document.addEventListener('DOMContentLoaded', function () {
             const medicamentsContainer = document.getElementById('medicaments-container');
             const addMedicamentButton = document.getElementById('add-medicament');
@@ -117,6 +119,13 @@
                     medicamentsContainer.appendChild(div.firstElementChild);
                     medicamentIndex++;
                     console.log('Medicament field added. New index:', medicamentIndex);
+
+                    // Initialize Select2 on the newly added select field
+                    $('#medicaments-container .medicament-select').last().select2({
+                        placeholder: "Sélectionner un médicament",
+                        allowClear: true,
+                        language: "fr"
+                    });
                 })
                 .catch(error => console.error('Error rendering medicament form row:', error));
             }

@@ -37,7 +37,7 @@
                     <tr>
                         <td class="px-6 py-4 whitespace-nowrap">{{ $consultation->id }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">{{ $consultation->patient->prenom }} {{ $consultation->patient->nom }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $consultation->date_consultation }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($consultation->date_consultation)->format('d/m/Y à H:i') }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">{{ Str::limit($consultation->motif, 50) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <x-action-button type="link" :href="route('consultations.show', $consultation)" color="primary" text="Voir" class="text-primary-600 hover:text-primary-900" />

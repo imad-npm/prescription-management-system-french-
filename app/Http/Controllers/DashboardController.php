@@ -36,10 +36,13 @@ class DashboardController extends Controller
                     ->pluck('count', 'month')
                     ->toArray();
 
+                $totalConsultationsForPeriod = 0;
                 for ($i = 1; $i <= 12; $i++) {
                     $month = str_pad($i, 2, '0', STR_PAD_LEFT);
                     $chartLabels[] = Carbon::create()->month($i)->format('F');
-                    $chartCounts[] = $data[$month] ?? 0;
+                    $count = $data[$month] ?? 0;
+                    $chartCounts[] = $count;
+                    $totalConsultationsForPeriod += $count;
                 }
                 break;
 
@@ -64,6 +67,7 @@ class DashboardController extends Controller
 
                 $startOfWeek = Carbon::create($selectedYear, $selectedMonth)->startOfMonth()->startOfWeek();
                 
+                $totalConsultationsForPeriod = 0;
                 for ($i = 0; $i < $weeksInMonth; $i++) {
                     $weekLabel = 'Semaine ' . ($i + 1);
                     $chartLabels[] = $weekLabel;
@@ -71,6 +75,7 @@ class DashboardController extends Controller
                     $weekOfYear = $startOfWeek->weekOfYear;
                     $count = isset($consultations[$weekOfYear]) ? count($consultations[$weekOfYear]) : 0;
                     $chartCounts[] = $count;
+                    $totalConsultationsForPeriod += $count;
                     
                     $startOfWeek->addWeek();
                 }
@@ -92,10 +97,13 @@ class DashboardController extends Controller
                     ->pluck('count', 'day')
                     ->toArray();
 
+                $totalConsultationsForPeriod = 0;
                 for ($i = 1; $i <= $daysInMonth; $i++) {
                     $day = str_pad($i, 2, '0', STR_PAD_LEFT);
                     $chartLabels[] = $i;
-                    $chartCounts[] = $data[$day] ?? 0;
+                    $count = $data[$day] ?? 0;
+                    $chartCounts[] = $count;
+                    $totalConsultationsForPeriod += $count;
                 }
                 break;
         }
@@ -115,7 +123,8 @@ class DashboardController extends Controller
             'availableYears',
             'selectedYear',
             'selectedMonth',
-            'viewType'
+            'viewType',
+            'totalConsultationsForPeriod' // Add this line
         ));
     }
 }

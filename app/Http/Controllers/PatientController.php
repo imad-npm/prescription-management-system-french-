@@ -25,6 +25,10 @@ class PatientController extends Controller
             });
         }
 
+        if ($dateNaissance = $request->input('date_naissance')) {
+            $query->whereDate('date_naissance', $dateNaissance);
+        }
+
         $patients = $query->latest()->paginate(15);
         return view('patients.index', compact('patients'));
     }

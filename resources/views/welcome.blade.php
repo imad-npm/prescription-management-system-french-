@@ -103,7 +103,15 @@
         </div>
 
         <div class="bg-white p-6 rounded-lg shadow-md">
-            <h3 class="text-xl font-semibold text-neutral-700 mb-4">{{ $chartLabel }}</h3>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-neutral-700">{{ $chartLabel }}</h3> <!-- Changed to text-2xl font-bold -->
+                <div class="flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-blue-600">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25V12m0 0v3.75M12 12c-1.356 0-2.572.65-3.375 1.69M12 12c1.356 0 2.572.65 3.375 1.69M12 12a9 9 0 110 0z" />
+                    </svg>
+                    <p class="text-xl font-semibold text-blue-600">Total: {{ $totalConsultationsForPeriod }}</p> <!-- Changed to text-xl font-semibold -->
+                </div>
+            </div>
             <canvas id="consultationsChart"></canvas>
         </div>
     </div>

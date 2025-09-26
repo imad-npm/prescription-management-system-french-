@@ -1,0 +1,133 @@
+Gestion des patients
+
+Ajouter, modifier, supprimer un patient.
+
+Consulter la fiche patient avec son historique de consultations et ordonnances.
+
+Rechercher et lister les patients.
+
+🔹 Gestion des consultations
+
+Créer, modifier, supprimer une consultation.
+
+Consulter l’historique des consultations par patient.
+
+Lister toutes les consultations avec filtres (date, patient).
+
+🔹 Gestion des ordonnances
+
+Créer, modifier, supprimer une ordonnance liée à une consultation.
+
+Consulter les médicaments et posologies d’une ordonnance.
+
+Lister les ordonnances par patient ou date.
+
+🔹 Gestion des médicaments
+
+Ajouter, modifier, supprimer un médicament.
+
+Rechercher et lister les médicaments.
+
+🔹 Gestion des prescriptions (pivot ordonnance_medicaments)
+
+Ajouter ou retirer un médicament d’une ordonnance.
+
+Définir/modifier posologie, durée et instructions pour chaque médicament.
+
+🔹 Rapports et exports
+
+Historique complet par patient.
+
+
+-- -----------------------------
+-- Table: patients
+-- -----------------------------
+CREATE TABLE patients (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    prenom VARCHAR(255) NOT NULL,
+    date_naissance DATE NULL,
+    sexe ENUM('M','F','Autre') NULL,
+    telephone VARCHAR(50) NULL,
+    email VARCHAR(255) NULL,
+    adresse TEXT NULL,
+    groupe_sanguin ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NULL,
+    antecedents TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- -----------------------------
+-- Table: consultations
+-- -----------------------------
+CREATE TABLE consultations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    patient_id BIGINT UNSIGNED NOT NULL,
+    date_consultation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    motif VARCHAR(255) NULL,
+    diagnostic TEXT NULL,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+-- -----------------------------
+-- Table: medicaments
+-- -----------------------------
+CREATE TABLE medicaments (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    forme VARCHAR(100) NULL,
+    dosage VARCHAR(100) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- -----------------------------
+-- Table: ordonnances
+-- -----------------------------
+CREATE TABLE ordonnances (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    consultation_id BIGINT UNSIGNED NOT NULL,
+    date_ordo DATE NULL,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (consultation_id) REFERENCES consultations(id) ON DELETE CASCADE
+);
+
+-- -----------------------------
+-- Table: ordonnance_medicaments (pivot)
+-- -----------------------------
+CREATE TABLE ordonnance_medicaments (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ordonnance_id BIGINT UNSIGNED NOT NULL,
+    medicament_id BIGINT UNSIGNED NOT NULL,
+    posologie VARCHAR(255) NULL,
+    duree VARCHAR(100) NULL,
+    instructions TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (ordonnance_id) REFERENCES ordonnances(id) ON DELETE CASCADE,
+    FOREIGN KEY (medicament_id) REFERENCES medicaments(id) ON DELETE RESTRICT
+);
+un design homogène :
+Palette de couleurs unique
+
+Couleur primaire pour actions principales (boutons, liens actifs).
+
+Couleur secondaire pour highlights ou badges.
+
+Couleur neutre pour fonds et textes secondaires.
+
+Créer un design system interne avec couleurs, typographie, spacing et composants réutilisables.
+
+
+Tu es un expert Laravel 12/13, full-stack, et tu écris un code propre, maintenable et moderne. 
+
+Écris du code Laravel propre, structuré et maintenable : migrations, modèles avec relations, contrôleurs RESTful, validation via FormRequest, routes API bien nommées,
+
+Génère une application web médicale pour un cabinet mono-médecin avec les meilleures pratiques de code, design moderne 
+

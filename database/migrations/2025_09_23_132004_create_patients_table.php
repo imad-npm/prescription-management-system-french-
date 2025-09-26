@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nom');
             $table->string('prenom');
             $table->date('date_naissance')->nullable();
-            $table->enum('sexe', ['M', 'F', 'Autre'])->nullable();
+            $table->enum('genre', ['homme', 'femme', 'autre'])->nullable();
             $table->string('telephone', 50)->nullable();
             $table->string('email')->nullable();
             $table->text('adresse')->nullable();

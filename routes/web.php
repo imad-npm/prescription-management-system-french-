@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Consultation;
 use Carbon\Carbon;
 use App\Models\Patient;
+use Illuminate\Http\Request;
 
 Route::get('/', [DashboardController::class, 'index']);
 
@@ -35,3 +36,20 @@ Route::get('consultations/{consultation}/ordonnances/{ordonnance}/download-pdf',
 
 Route::get('doctor', [DoctorController::class, 'edit'])->name('doctor.edit');
 Route::put('doctor', [DoctorController::class, 'update'])->name('doctor.update');
+
+Route::post('/components/render', function (Illuminate\Http\Request $request) {
+    $component = $request->input('component');
+    $data = $request->input('data', []);
+
+    // Ensure the component name is safe to prevent directory traversal
+    $component = str_replace(['.', '/'], '', $component);
+
+    // Convert medicaments array to a Laravel Collection if present
+    if (isset($data['medicaments']) && is_array($data['medicaments'])) {
+        $data['medicaments'] = collect($data['medicaments']);
+    }
+
+    // Render the component. Assuming components are in 'resources/views/components/'
+    // and named like 'medicament-form-row.blade.php'
+    return view('components.' . $component, $data)->render();
+})->name('components.render');

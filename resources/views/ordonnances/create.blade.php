@@ -68,54 +68,57 @@
         document.addEventListener('DOMContentLoaded', function () {
             const medicamentsContainer = document.getElementById('medicaments-container');
             const addMedicamentButton = document.getElementById('add-medicament');
-            
             const templateSelector = document.getElementById('template_selector');
             let medicamentIndex = 0;
 
+            console.log('addMedicamentButton element:', addMedicamentButton); // Check if button is found
+            addMedicamentButton.addEventListener('click', () => {
+                console.log('Add Medicament button clicked!'); // Check if click event fires
+                addMedicamentField();
+            });
+
+
             function addMedicamentField(medicament = null) {
-                const div = document.createElement('div');
-                div.classList.add('medicament-item', 'p-4', 'border', 'border-neutral-200', 'rounded-md', 'space-y-4');
+                console.log('addMedicamentField called with:', medicament); // Check if function is called
+                const medicamentData = {
+                    index: medicamentIndex,
+                    medicaments: allMedicaments, // Pass all medicaments for the select options
+                    selectedMedicament: medicament ? medicament.id : null,
+                    posologie: medicament && medicament.pivot ? medicament.pivot.posologie : (medicament ? medicament.posologie : ''),
+                    duree: medicament && medicament.pivot ? medicament.pivot.duree : (medicament ? medicament.duree : ''),
+                    instructions: medicament && medicament.pivot ? medicament.pivot.instructions : (medicament ? medicament.instructions : ''),
+                    quantite: medicament && medicament.pivot ? medicament.pivot.quantite : (medicament ? medicament.quantite : '1'),
+                };
 
-                let medicamentOptions = '<option value="">Sélectionner un médicament</option>';
-                allMedicaments.forEach(med => {
-                    const selected = (medicament && medicament.id == med.id) ? 'selected' : '';
-                    medicamentOptions += `<option value="${med.id}" ${selected}>${med.nom} (${med.dosage} ${med.forme})</option>`;
-                });
+                console.log('Medicament data for AJAX:', medicamentData); // Check data being sent
 
-                const posologie = medicament && medicament.pivot ? medicament.pivot.posologie : (medicament ? medicament.posologie : '');
-                const duree = medicament && medicament.pivot ? medicament.pivot.duree : (medicament ? medicament.duree : '');
-                const instructions = medicament && medicament.pivot ? medicament.pivot.instructions : (medicament ? medicament.instructions : '');
-                const quantite = medicament && medicament.pivot ? medicament.pivot.quantite : (medicament ? medicament.quantite : '1');
-
-                div.innerHTML = `
-                    <div class="flex justify-end">
-                        <button type="button" class="remove-medicament text-red-600 hover:text-red-800">&times; Supprimer</button>
-                    </div>
-                    <div>
-                        <label for="medicaments_${medicamentIndex}_id" class="block text-sm font-medium text-neutral-700">Médicament</label>
-                        <select name="medicaments[${medicamentIndex}][id]" id="medicaments_${medicamentIndex}_id" required class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                            ${medicamentOptions}
-                        </select>
-                    </div>
-                    <div>
-                        <label for="medicaments_${medicamentIndex}_posologie" class="block text-sm font-medium text-neutral-700">Posologie</label>
-                        <input type="text" name="medicaments[${medicamentIndex}][posologie]" id="medicaments_${medicamentIndex}_posologie" value="${posologie}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                    </div>
-                    <div>
-                        <label for="medicaments_${medicamentIndex}_duree" class="block text-sm font-medium text-neutral-700">Durée</label>
-                        <input type="text" name="medicaments[${medicamentIndex}][duree]" id="medicaments_${medicamentIndex}_duree" value="${duree}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                    </div>
-                    <div>
-                        <label for="medicaments_${medicamentIndex}_instructions" class="block text-sm font-medium text-neutral-700">Instructions</label>
-                        <textarea name="medicaments[${medicamentIndex}][instructions]" id="medicaments_${medicamentIndex}_instructions" rows="2" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">${instructions}</textarea>
-                    </div>
-                    <div>
-                        <label for="medicaments_${medicamentIndex}_quantite" class="block text-sm font-medium text-neutral-700">Quantité</label>
-                        <input type="text" name="medicaments[${medicamentIndex}][quantite]" id="medicaments_${medicamentIndex}_quantite" value="${quantite}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                    </div>
-                `;
-                medicamentsContainer.appendChild(div);
-                medicamentIndex++;
+                fetch('{{ route('components.render', ['component' => 'medicament-form-row']) }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        component: 'medicament-form-row',
+                        data: medicamentData
+                    })
+                })
+                .then(response => {
+                    console.log('AJAX response received:', response); // Check raw response
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    console.log('AJAX HTML received:', html);
+                    const div = document.createElement('div');
+                    div.innerHTML = html;
+                    medicamentsContainer.appendChild(div.firstElementChild);
+                    medicamentIndex++;
+                    console.log('Medicament field added. New index:', medicamentIndex);
+                })
+                .catch(error => console.error('Error rendering medicament form row:', error));
             }
 
             // Add one medicament field by default

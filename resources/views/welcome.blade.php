@@ -6,7 +6,7 @@
     <h1 class="text-3xl font-bold text-neutral-800 mb-8">Vue d'overview du Cabinet Médical</h1>
 
     <!-- Key Statistics -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200 text-center">
             <h2 class="text-xl font-semibold text-primary-700 mb-2">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 inline-block mr-2">
@@ -22,10 +22,29 @@
            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6 inline-block mr-2" fill="currentColor" aria-hidden="true">
   <path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.418 0-8 2.239-8 5v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-2.761-3.582-5-8-5z"/>
 </svg>
-
                 Total Patients
             </h2>
             <p class="text-4xl font-bold text-green-600">{{ $totalPatients }}</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200 text-center">
+            <h2 class="text-xl font-semibold text-indigo-700 mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 inline-block mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.509 9.015 12.318 8.25 12 8.25c-.318 0-1.509.765-2.622 1.636-1.171.879-1.171 2.303 0 3.182l.879.659m-3.53-6.022l3.53 6.022M15 6.75h.008v.008H15V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                Revenu Aujourd'hui
+            </h2>
+            <p class="text-4xl font-bold text-indigo-600">{{ number_format($revenueToday, 2, ',', ' ') }} DA</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200 text-center">
+            <h2 class="text-xl font-semibold text-purple-700 mb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 inline-block mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5M22.5 4.5M12 18.75c-7.952 0-14.4-.979-14.4-2.188v-2.584m16.8-4.004V7.5m-4.5 1.5H12m2.25 4.5H12m2.25 4.5H12M12 3c-1.356 0-2.572.65-3.375 1.69M12 3c1.356 0 2.572.65 3.375 1.69m0 0C15.728 5.24 16.5 6.248 16.5 7.5c0 1.732-1.145 3.371-4.75 3.371S7.5 9.232 7.5 7.5c0-1.25.772-2.26 1.875-2.91M12 18.75v-7.5m-4.5 7.5v-7.5m9 7.5v-7.5" />
+                </svg>
+                Revenu Ce Mois
+            </h2>
+            <p class="text-4xl font-bold text-purple-600">{{ number_format($revenueThisMonth, 2, ',', ' ') }} DA</p>
         </div>
     </div>
 
@@ -77,6 +96,14 @@
                 </div>
 
                 <div class="flex-1">
+                    <label for="data_type" class="block text-sm font-medium text-gray-700">Type de données</label>
+                    <select id="data_type" name="data_type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option value="consultations" @if($dataType == 'consultations') selected @endif>Consultations</option>
+                        <option value="revenue" @if($dataType == 'revenue') selected @endif>Revenu</option>
+                    </select>
+                </div>
+
+                <div class="flex-1">
                     <label for="year" class="block text-sm font-medium text-gray-700">Année</label>
                     <select id="year" name="year" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
                         @foreach($availableYears as $year)
@@ -104,12 +131,9 @@
 
         <div class="bg-white p-6 rounded-lg shadow-md">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-2xl font-bold text-neutral-700">{{ $chartLabel }}</h3> <!-- Changed to text-2xl font-bold -->
+                <h3 class="text-2xl font-bold text-neutral-700">{{ $chartLabel }}</h3>
                 <div class="flex items-center space-x-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-blue-600">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25V12m0 0v3.75M12 12c-1.356 0-2.572.65-3.375 1.69M12 12c1.356 0 2.572.65 3.375 1.69M12 12a9 9 0 110 0z" />
-                    </svg>
-                    <p class="text-xl font-semibold text-blue-600">Total: {{ $totalConsultationsForPeriod }}</p> <!-- Changed to text-xl font-semibold -->
+                    <p class="text-xl font-semibold text-blue-600">Total: <span id="chartTotal"></span></p>
                 </div>
             </div>
             <canvas id="consultationsChart"></canvas>
@@ -117,35 +141,40 @@
     </div>
 
     @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ asset('js/chart.umd.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Handle month selector visibility
             const viewTypeSelector = document.getElementById('view_type');
             const monthSelector = document.getElementById('month_selector');
-            
-            viewTypeSelector.addEventListener('change', function() {
-                if (this.value === 'yearly') {
+            const dataTypeSelector = document.getElementById('data_type');
+
+            function toggleMonthSelector() {
+                if (viewTypeSelector.value === 'yearly') {
                     monthSelector.style.display = 'none';
                 } else {
                     monthSelector.style.display = 'block';
                 }
-            });
+            }
+
+            viewTypeSelector.addEventListener('change', toggleMonthSelector);
+            toggleMonthSelector(); // Call on load
 
             // Chart
             const ctx = document.getElementById('consultationsChart').getContext('2d');
             const chartLabels = @json($chartLabels);
-            const chartCounts = @json($chartCounts);
+            const chartData = @json($chartData);
+            const dataType = @json($dataType);
 
-            new Chart(ctx, {
+            const chartConfig = {
                 type: 'bar',
                 data: {
                     labels: chartLabels,
                     datasets: [{
-                        label: 'Nombre de Consultations',
-                        data: chartCounts,
-                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
+                        label: dataType === 'revenue' ? 'Revenu (DA)' : 'Nombre de Consultations',
+                        data: chartData,
+                        backgroundColor: dataType === 'revenue' ? 'rgba(75, 192, 192, 0.6)' : 'rgba(54, 162, 235, 0.6)',
+                        borderColor: dataType === 'revenue' ? 'rgba(75, 192, 192, 1)' : 'rgba(54, 162, 235, 1)',
                         borderWidth: 1
                     }]
                 },
@@ -156,7 +185,7 @@
                             beginAtZero: true,
                             title: {
                                 display: true,
-                                text: 'Nombre de Consultations'
+                                text: dataType === 'revenue' ? 'Revenu (DA)' : 'Nombre de Consultations'
                             }
                         },
                         x: {
@@ -165,9 +194,34 @@
                                 text: '{{ $viewType == "yearly" ? "Mois" : ($viewType == "weekly" ? "Semaine" : "Jour") }}'
                             }
                         }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('fr-DZ', { style: 'currency', currency: 'DZD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(context.parsed.y).replace('DZD', 'DA');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
                     }
                 }
-            });
+            };
+
+            new Chart(ctx, chartConfig);
+
+            // Update total display
+            const chartTotalElement = document.getElementById('chartTotal');
+            const totalValue = chartData.reduce((sum, value) => sum + value, 0);
+            console.log(chartTotalElement);
+            
+            chartTotalElement.textContent = new Intl.NumberFormat('fr-DZ', { style: 'currency', currency: 'DZD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(totalValue).replace('DZD', 'DA');
         });
     </script>
     @endpush

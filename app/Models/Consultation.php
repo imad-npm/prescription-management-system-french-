@@ -22,6 +22,7 @@ class Consultation extends Model
         'motif',
         'diagnostic',
         'notes',
+        'prix',
     ];
 
     /**

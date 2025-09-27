@@ -26,6 +26,7 @@ class UpdateConsultationRequest extends FormRequest
             'diagnostic' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'date_consultation' => ['required', 'date'],
+            'prix' => ['nullable', 'numeric', 'min:0'],
 
             'ordonnances' => ['nullable', 'array'],
             'ordonnances.*.id' => ['nullable', 'exists:ordonnances,id'],

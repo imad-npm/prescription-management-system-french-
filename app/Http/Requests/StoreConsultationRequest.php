@@ -27,6 +27,7 @@ class StoreConsultationRequest extends FormRequest
             'diagnostic' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'date_consultation' => ['required', 'date'],
+            'prix' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

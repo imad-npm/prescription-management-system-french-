@@ -7,6 +7,7 @@ use App\Models\Patient;
 use App\Models\Consultation;
 use App\Http\Requests\StoreConsultationRequest;
 use App\Http\Requests\UpdateConsultationRequest;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ConsultationController extends Controller
@@ -49,7 +50,9 @@ class ConsultationController extends Controller
     public function create()
     {
         $patients = Patient::all(); // Fetch all patients
-        return view('consultations.create', compact('patients'));
+        $doctor = User::first();
+        $defaultPrice = $doctor ? $doctor->prix_consultation : 0;
+        return view('consultations.create', compact('patients', 'defaultPrice'));
     }
 
     public function store(StoreConsultationRequest $request)

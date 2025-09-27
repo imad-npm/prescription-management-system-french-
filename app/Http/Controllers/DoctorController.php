@@ -36,6 +36,7 @@ class DoctorController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email,' . $doctor->id,
             'address' => 'nullable|string|max:255',
             'tel' => 'nullable|string|max:255',
+            'prix_consultation' => 'nullable|numeric|min:0',
         ]);
 
         $doctor->update([
@@ -43,6 +44,7 @@ class DoctorController extends Controller
             'email' => $request->email,
             'address' => $request->address,
             'tel' => $request->tel,
+            'prix_consultation' => $request->prix_consultation,
         ]);
 
         return redirect()->route('doctor.edit')->with('success', 'Informations mises à jour avec succès.');

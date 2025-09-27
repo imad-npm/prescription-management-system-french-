@@ -29,9 +29,15 @@
                 </div>
 
                 <!-- Téléphone -->
-                <div class="md:col-span-2">
+                <div>
                     <label for="tel" class="block text-sm font-medium text-neutral-700">Téléphone</label>
                     <input type="tel" name="tel" id="tel" value="{{ old('tel', $doctor->tel) }}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
+                </div>
+
+                <!-- Prix Consultation -->
+                <div>
+                    <label for="prix_consultation" class="block text-sm font-medium text-neutral-700">Prix par Consultation (en €)</label>
+                    <input type="number" step="0.01" name="prix_consultation" id="prix_consultation" value="{{ old('prix_consultation', $doctor->prix_consultation) }}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
                 </div>
 
                 <!-- Adresse -->

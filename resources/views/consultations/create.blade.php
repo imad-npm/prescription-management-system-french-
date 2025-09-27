@@ -20,6 +20,8 @@
                 <x-form-group name="diagnostic" label="Diagnostic" type="textarea" rows="4" />
 
                 <x-form-group name="notes" label="Notes supplémentaires" type="textarea" rows="3" />
+
+                <x-form-group name="prix" label="Prix de la consultation (en €)" type="number" step="0.01" :value="$defaultPrice" />
             </div>
 
             <div class="mt-8 flex justify-end">

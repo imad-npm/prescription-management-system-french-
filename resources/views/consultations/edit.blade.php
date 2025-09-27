@@ -28,6 +28,10 @@
                         <label for="notes" class="block text-sm font-medium text-neutral-700">Notes supplémentaires</label>
                         <textarea name="notes" id="notes" rows="3" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">{{ old('notes', $consultation->notes) }}</textarea>
                     </div>
+                    <div>
+                        <label for="prix" class="block text-sm font-medium text-neutral-700">Prix de la consultation (en €)</label>
+                        <input type="number" step="0.01" name="prix" id="prix" value="{{ old('prix', $consultation->prix) }}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
+                    </div>
                 </div>
             </div>
 

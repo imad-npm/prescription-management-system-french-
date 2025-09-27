@@ -86,6 +86,15 @@
                             {{ $consultation->notes ?? 'Aucune note' }}
                         </dd>
                     </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+                        <dt class="text-sm font-medium text-neutral-500 md:col-span-1 flex items-center">
+                            <span class="h-2 w-2 rounded-full bg-primary-500 mr-2"></span> Prix
+                        </dt>
+                        <dd class="text-base text-neutral-900 md:col-span-3 whitespace-pre-wrap">
+                            {{ number_format($consultation->prix, 2, ',', ' ') }} DA
+                        </dd>
+                    </div>
                 </div>
             </x-card>
         </div>

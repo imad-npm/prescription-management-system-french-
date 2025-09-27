@@ -24,7 +24,7 @@
         required="true"
         class="medicament-select" {{-- Add a class to target with Select2 --}}
     />
-
+ 
     <x-form-group
         name="medicaments[{{ $index }}][posologie]"
         label="Posologie"

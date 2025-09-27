@@ -30,6 +30,7 @@ class DashboardController extends Controller
         $chartLabels = [];
         $chartData = [];
         $chartLabel = '';
+        
 
         $query = Consultation::whereYear('date_consultation', $selectedYear);
 
@@ -37,23 +38,37 @@ class DashboardController extends Controller
             $query->whereMonth('date_consultation', $selectedMonth);
         }
 
-        $data = $dataType === 'revenue'
-            ? $query->select(DB::raw("strftime('%d', date_consultation) as day"), DB::raw('SUM(prix) as value'))->groupBy('day')->pluck('value', 'day')->toArray()
-            : $query->select(DB::raw("strftime('%d', date_consultation) as day"), DB::raw('COUNT(*) as value'))->groupBy('day')->pluck('value', 'day')->toArray();
+        $data = [];
+        if ($dataType === 'revenue') {
+            $data = $query->select(DB::raw("CAST(strftime('%d', date_consultation) AS INT) as day"), DB::raw('SUM(prix) as value'))->groupBy('day')->pluck('value', 'day')->toArray();
+        } else {
+            $data = $query->select(DB::raw("CAST(strftime('%d', date_consultation) AS INT) as day"), DB::raw('COUNT(*) as value'))->groupBy('day')->pluck('value', 'day')->toArray();
+        }
 
         if ($viewType === 'yearly') {
-            $data = $dataType === 'revenue'
-                ? $query->select(DB::raw("strftime('%m', date_consultation) as month"), DB::raw('SUM(prix) as value'))->groupBy('month')->pluck('value', 'month')->toArray()
-                : $query->select(DB::raw("strftime('%m', date_consultation) as month"), DB::raw('COUNT(*) as value'))->groupBy('month')->pluck('value', 'month')->toArray();
+            if ($dataType === 'revenue') {
+                $data = Consultation::whereYear('date_consultation', $selectedYear)
+                    ->select(DB::raw("CAST(strftime('%m', date_consultation) AS INT) as month"), DB::raw('SUM(prix) as value'))
+                    ->groupBy('month')
+                    ->pluck('value', 'month')
+                    ->toArray();
+            } else {
+                $data = Consultation::whereYear('date_consultation', $selectedYear)
+                    ->select(DB::raw("CAST(strftime('%m', date_consultation) AS INT) as month"), DB::raw('COUNT(*) as value'))
+                    ->groupBy('month')
+                    ->pluck('value', 'month')
+                    ->toArray();
+            }
         }
 
         switch ($viewType) {
             case 'yearly':
                 $chartLabel = ($dataType === 'revenue' ? 'Revenu en ' : 'Consultations en ') . $selectedYear;
                 for ($i = 1; $i <= 12; $i++) {
-                    $month = str_pad($i, 2, '0', STR_PAD_LEFT);
+                    $value = $data[$i] ?? 0;
                     $chartLabels[] = Carbon::create()->month($i)->format('F');
-                    $chartData[] = $data[$month] ?? 0;
+                    $chartData[] = $value;
+
                 }
                 break;
             case 'monthly':
@@ -61,9 +76,10 @@ class DashboardController extends Controller
                 $chartLabel = ($dataType === 'revenue' ? 'Revenu en ' : 'Consultations en ') . Carbon::create()->month($selectedMonth)->format('F') . " {$selectedYear}";
                 $daysInMonth = Carbon::create($selectedYear, $selectedMonth)->daysInMonth;
                 for ($i = 1; $i <= $daysInMonth; $i++) {
-                    $day = str_pad($i, 2, '0', STR_PAD_LEFT);
+                    $value = $data[$i] ?? 0;
                     $chartLabels[] = $i;
-                    $chartData[] = $data[$day] ?? 0;
+                    $chartData[] = $value;
+
                 }
                 break;
         }
@@ -87,7 +103,8 @@ class DashboardController extends Controller
             'selectedYear',
             'selectedMonth',
             'viewType',
-            'dataType'
+            'dataType',
+            
         ));
     }
 }

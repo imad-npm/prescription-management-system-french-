@@ -132,9 +132,7 @@
         <div class="bg-white p-6 rounded-lg shadow-md">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-2xl font-bold text-neutral-700">{{ $chartLabel }}</h3>
-                <div class="flex items-center space-x-2">
-                    <p class="text-xl font-semibold text-blue-600">Total: <span id="chartTotal"></span></p>
-                </div>
+                
             </div>
             <canvas id="consultationsChart"></canvas>
         </div>
@@ -215,13 +213,6 @@
             };
 
             new Chart(ctx, chartConfig);
-
-            // Update total display
-            const chartTotalElement = document.getElementById('chartTotal');
-            const totalValue = chartData.reduce((sum, value) => sum + value, 0);
-            console.log(chartTotalElement);
-            
-            chartTotalElement.textContent = new Intl.NumberFormat('fr-DZ', { style: 'currency', currency: 'DZD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(totalValue).replace('DZD', 'DA');
         });
     </script>
     @endpush

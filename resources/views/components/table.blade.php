@@ -5,7 +5,7 @@
                 {{ $head }}
             </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-neutral-200">
+        <tbody class="bg-white divide-y divide-neutral-200 text-sm">
             {{ $body }}
         </tbody>
     </table>

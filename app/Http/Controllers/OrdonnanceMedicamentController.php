@@ -12,12 +12,21 @@ use App\Http\Requests\UpdateOrdonnanceMedicamentRequest;
 class OrdonnanceMedicamentController extends Controller
 {
     /**
+     * Show the form for creating a new medicament for a given ordonnance.
+     */
+    public function create(Ordonnance $ordonnance)
+    {
+        return view('ordonnances.medicaments.create', compact('ordonnance'));
+    }
+
+    /**
      * Display a listing of medicaments for a given ordonnance.
      */
     public function index(Ordonnance $ordonnance)
     {
-        $ordonnance->load('medicaments');
-        return response()->json($ordonnance->medicaments);
+        $ordonnance->load('medicaments'); // Load medicaments and their pivot data
+        $ordonnance->load('consultation.patient'); // Load consultation and patient for view
+        return view('ordonnances.medicaments.index', compact('ordonnance'));
     }
 
     /**
@@ -36,7 +45,20 @@ class OrdonnanceMedicamentController extends Controller
 
         $medicament = Medicament::find($validated['medicament_id']);
 
-        return response()->json(['message' => 'Medicament added to ordonnance successfully.', 'medicament' => $medicament->load('pivot')], 201);
+        return redirect()->route('ordonnances.medicaments.index', $ordonnance)->with('success', 'Medicament added to ordonnance successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified attached medicament for a given ordonnance.
+     */
+    public function edit(Ordonnance $ordonnance, Medicament $medicament)
+    {
+        // Ensure the medicament is attached to this ordonnance
+        if (!$ordonnance->medicaments->contains($medicament->id)) {
+            abort(404);
+        }
+        $medicament->pivot = $ordonnance->medicaments()->where('medicament_id', $medicament->id)->first()->pivot;
+        return view('ordonnances.medicaments.edit', compact('ordonnance', 'medicament'));
     }
 
     /**
@@ -53,7 +75,7 @@ class OrdonnanceMedicamentController extends Controller
             'quantite' => $validated['quantite'] ?? null,
         ]);
 
-        return response()->json(['message' => 'Medicament updated on ordonnance successfully.'], 200);
+        return redirect()->route('ordonnances.medicaments.index', $ordonnance)->with('success', 'Medicament updated on ordonnance successfully.');
     }
 
     /**
@@ -63,6 +85,6 @@ class OrdonnanceMedicamentController extends Controller
     {
         $ordonnance->medicaments()->detach($medicament->id);
 
-        return response()->json(['message' => 'Medicament removed from ordonnance successfully.'], 200);
+        return redirect()->route('ordonnances.medicaments.index', $ordonnance)->with('success', 'Medicament removed from ordonnance successfully.');
     }
 }

@@ -7,7 +7,7 @@
     <p class="text-neutral-600 mb-4">Consultation du {{ \Carbon\Carbon::parse($consultation->date_consultation)->format('d/m/Y à H:i') }} pour {{ $consultation->patient->prenom }} {{ $consultation->patient->nom }}</p>
 
     <div class="bg-white p-8 rounded-lg shadow-md max-w-2xl mx-auto">
-        <form action="{{ route('consultations.ordonnances.update', [$consultation, $ordonnance]) }}" method="POST">
+        <form action="{{ route('ordonnances.update', $ordonnance) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="space-y-6">

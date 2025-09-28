@@ -4,12 +4,12 @@
     </x-slot>
 
     <div class="flex justify-between items-center mb-6">
-        <x-action-button type="link" :href="route('consultations.show', $consultation)" color="primary" text="&larr; Retour à la consultation" class="text-primary-600 hover:text-primary-800 transition-colors duration-300" />
+        <x-action-button type="link" :href="route('consultations.show', $consultation->id)" color="primary" text="&larr; Retour à la consultation" class="text-primary-600 hover:text-primary-800 transition-colors duration-300" />
         <div>
-            <x-action-button type="link" :href="route('consultations.ordonnances.edit', [$consultation, $ordonnance])" color="secondary" text="Modifier" />
-            <x-action-button type="link" :href="route('consultations.ordonnances.editMedicaments', [$consultation, $ordonnance])" color="blue" text="Modifier les médicaments" ml="ml-2" />
-            <x-action-button type="link" :href="route('consultations.ordonnances.downloadPdf', [$consultation, $ordonnance])" color="purple" text="Télécharger PDF" ml="ml-2" />
-            <x-action-button type="form-button" :href="route('consultations.ordonnances.destroy', [$consultation, $ordonnance])" method="DELETE" color="red" text="Supprimer" ml="ml-2" confirm="Êtes-vous sûr de vouloir supprimer cette ordonnance ? Cela supprimera également toutes les prescriptions de médicaments associées." />
+            <x-action-button type="link" :href="route('ordonnances.edit', $ordonnance)" color="secondary" text="Modifier l'ordonnance" />
+            <x-action-button type="link" :href="route('ordonnances.medicaments.index', $ordonnance)" color="blue" text="Gérer les médicaments" ml="ml-2" />
+            <x-action-button type="link" :href="route('ordonnances.downloadPdf', $ordonnance)" color="purple" text="Télécharger PDF" ml="ml-2" />
+            <x-action-button type="form-button" :href="route('ordonnances.destroy', $ordonnance)" method="DELETE" color="red" text="Supprimer" ml="ml-2" confirm="Êtes-vous sûr de vouloir supprimer cette ordonnance ? Cela supprimera également toutes les prescriptions de médicaments associées." />
         </div>
     </div>
 
@@ -63,7 +63,7 @@
                                     <td class="px-6 py-4 text-left text-sm text-neutral-900 max-w-xs">{{ $medicament->pivot->instructions ?? '' }}</td>
                                     <td class="px-6 py-4 text-left text-sm text-neutral-900 max-w-xs">{{ $medicament->pivot->quantite ?? '' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <!-- Actions for medicaments removed to avoid RouteNotFoundException -->
+                                        <!-- Actions for medicaments are now managed via the 'Gérer les médicaments' page -->
                                     </td>
                                 </tr>
                             @empty

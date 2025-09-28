@@ -30,48 +30,40 @@ class OrdonnanceController extends Controller
         return view('ordonnances.index', compact('ordonnances'));
     }
 
-    public function create(Consultation $consultation)
-    {
-        $templates = OrdonnanceTemplate::all();
-        return view('ordonnances.create', compact('consultation', 'templates'));
-    }
-
-    public function store(StoreOrdonnanceRequest $request, Consultation $consultation)
-    {
-        $ordonnance = $this->ordonnanceService->createOrdonnance($consultation, $request->validated());
-
-        return redirect()->route('consultations.ordonnances.show', [$consultation, $ordonnance])->with('success', 'Ordonnance créée avec succès.');
-    }
-
-    public function show(Consultation $consultation, Ordonnance $ordonnance)
+    public function show(Ordonnance $ordonnance)
     {
         $ordonnance->load(['consultation.patient', 'medicaments']);
+        $consultation = $ordonnance->consultation;
         return view('ordonnances.show', compact('consultation', 'ordonnance'));
     }
 
-    public function edit(Consultation $consultation, Ordonnance $ordonnance)
+    public function edit(Ordonnance $ordonnance)
     {
         $ordonnance->load('consultation.patient');
+        $consultation = $ordonnance->consultation;
         return view('ordonnances.edit', compact('consultation', 'ordonnance'));
     }
 
-    public function update(UpdateOrdonnanceRequest $request, Consultation $consultation, Ordonnance $ordonnance)
+    public function update(UpdateOrdonnanceRequest $request, Ordonnance $ordonnance)
     {
+        $consultation = $ordonnance->consultation;
         $ordonnance->update($request->validated());
 
         return redirect()->route('consultations.ordonnances.show', [$consultation, $ordonnance])->with('success', 'Ordonnance mise à jour avec succès.');
     }
 
-    public function destroy(Consultation $consultation, Ordonnance $ordonnance)
+    public function destroy(Ordonnance $ordonnance)
     {
+        $patient = $ordonnance->consultation->patient; // Get patient before deleting consultation
         $ordonnance->delete();
 
-        return redirect()->route('consultations.show', $consultation)->with('success', 'Ordonnance supprimée avec succès.');
+        return redirect()->route('patients.show', $patient)->with('success', 'Ordonnance supprimée avec succès.');
     }
 
-    public function downloadPdf(Consultation $consultation, Ordonnance $ordonnance)
+    public function downloadPdf(Ordonnance $ordonnance)
     {
         $ordonnance->load(['consultation.patient', 'medicaments']); // Ensure all data is loaded
+        $consultation = $ordonnance->consultation; // Get consultation from ordonnance
         $doctor = User::first();
         $pdf = Pdf::loadView('ordonnances.pdf', compact('consultation', 'ordonnance', 'doctor'));
         return $pdf->download('ordonnance-' . $ordonnance->id . '.pdf');

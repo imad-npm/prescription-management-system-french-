@@ -16,35 +16,44 @@
             @csrf
             @method('PUT')
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Nom -->
-                <div>
-                    <label for="name" class="block text-sm font-medium text-neutral-700">Nom Complet</label>
-                    <input type="text" name="name" id="name" value="{{ old('name', $doctor->name) }}" required class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                </div>
+                <x-form-group
+                    name="name"
+                    label="Nom Complet"
+                    type="text"
+                    :value="$doctor->name"
+                    required
+                />
 
-                <!-- Email -->
-                <div>
-                    <label for="email" class="block text-sm font-medium text-neutral-700">Email</label>
-                    <input type="email" name="email" id="email" value="{{ old('email', $doctor->email) }}" required class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                </div>
+                <x-form-group
+                    name="email"
+                    label="Email"
+                    type="email"
+                    :value="$doctor->email"
+                    required
+                />
 
-                <!-- Téléphone -->
-                <div>
-                    <label for="tel" class="block text-sm font-medium text-neutral-700">Téléphone</label>
-                    <input type="tel" name="tel" id="tel" value="{{ old('tel', $doctor->tel) }}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                </div>
+                <x-form-group
+                    name="tel"
+                    label="Téléphone"
+                    type="tel"
+                    :value="$doctor->tel"
+                />
 
-                <!-- Prix Consultation -->
-                <div>
-                    <label for="prix_consultation" class="block text-sm font-medium text-neutral-700">Prix par Consultation (en €)</label>
-                    <input type="number" step="0.01" name="prix_consultation" id="prix_consultation" value="{{ old('prix_consultation', $doctor->prix_consultation) }}" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
-                </div>
+                <x-form-group
+                    name="prix_consultation"
+                    label="Prix par Consultation (en €)"
+                    type="number"
+                    :value="$doctor->prix_consultation"
+                    step="0.01"
+                />
 
-                <!-- Adresse -->
-                <div class="md:col-span-2">
-                    <label for="address" class="block text-sm font-medium text-neutral-700">Adresse</label>
-                    <textarea name="address" id="address" rows="3" class="mt-1 block w-full rounded-md border-neutral-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">{{ old('address', $doctor->address) }}</textarea>
-                </div>
+                <x-form-group
+                    name="address"
+                    label="Adresse"
+                    type="textarea"
+                    :value="$doctor->address"
+                    class="md:col-span-2"
+                />
             </div>
 
             <div class="mt-8 flex justify-end">

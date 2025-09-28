@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Patient extends Model
 {
@@ -41,5 +42,30 @@ class Patient extends Model
     public function getFullNameAttribute(): string
     {
         return "{$this->prenom} {$this->nom}";
+    }
+
+    /**
+     * Scope a query to search patients by name, phone, or dossier number.
+     */
+    public function scopeSearch(Builder $query, ?string $search): void
+    {
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'like', '%' . $search . '%')
+                  ->orWhere('prenom', 'like', '%' . $search . '%')
+                  ->orWhere('numero_dossier', 'like', '%' . $search . '%')
+                  ->orWhere('telephone', 'like', '%' . $search . '%');
+            });
+        }
+    }
+
+    /**
+     * Scope a query to filter patients by date of birth.
+     */
+    public function scopeDateNaissance(Builder $query, ?string $dateNaissance): void
+    {
+        if ($dateNaissance) {
+            $query->whereDate('date_naissance', $dateNaissance);
+        }
     }
 }

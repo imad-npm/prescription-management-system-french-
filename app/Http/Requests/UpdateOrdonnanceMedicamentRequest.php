@@ -25,6 +25,20 @@ class UpdateOrdonnanceMedicamentRequest extends FormRequest
             'posologie' => ['nullable', 'string', 'max:255'],
             'duree' => ['nullable', 'string', 'max:100'],
             'instructions' => ['nullable', 'string'],
+            'quantite' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * Get the error messages for the defined validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'posologie.max' => 'La posologie ne doit pas dépasser 255 caractères.',
+            'duree.max' => 'La durée ne doit pas dépasser 100 caractères.',
         ];
     }
 }

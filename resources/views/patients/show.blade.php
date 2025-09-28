@@ -65,7 +65,7 @@
     <div class="mt-8">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-2xl font-bold text-neutral-800">Historique des Consultations</h2>
-            <a href="{{ route('patients.consultations.create', $patient) }}" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition">+ Nouvelle Consultation</a>
+            <a href="{{ route('consultations.create', ['patient_id' => $patient->id]) }}" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition">+ Nouvelle Consultation</a>
         </div>
         <div class="bg-white shadow-md rounded-lg overflow-hidden">
             <table class="min-w-full divide-y divide-neutral-200">

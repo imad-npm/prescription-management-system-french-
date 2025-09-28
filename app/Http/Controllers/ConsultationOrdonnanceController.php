@@ -24,7 +24,13 @@ class ConsultationOrdonnanceController extends Controller
 
     public function store(StoreOrdonnanceRequest $request, Consultation $consultation)
     {
-        $ordonnance = $this->ordonnanceService->createOrdonnance($consultation, $request->validated());
+        $validatedData = $request->validated();
+        $ordonnance = $this->ordonnanceService->createOrdonnance($consultation, $validatedData);
+
+        if (isset($validatedData['ordonnance_template_id']) && $validatedData['ordonnance_template_id']) {
+            $template = OrdonnanceTemplate::findOrFail($validatedData['ordonnance_template_id']);
+            $this->ordonnanceService->applyTemplate($ordonnance, $template);
+        }
 
         return redirect()->route('ordonnances.show', $ordonnance)->with('success', 'Ordonnance créée avec succès.');
     }

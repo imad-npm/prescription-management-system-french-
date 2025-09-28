@@ -32,6 +32,13 @@
                         type="textarea"
                         value="{{ old('notes') }}"
                     />
+                    <x-form-group
+                        name="ordonnance_template_id"
+                        label="Utiliser un modèle d'ordonnance"
+                        type="select"
+                        :options="$templates->pluck('name', 'id')->prepend('-- Aucun modèle --', '')->all()"
+                        value="{{ old('ordonnance_template_id') }}"
+                    />
                 </div>
 
                 {{-- Final Submit Button --}}

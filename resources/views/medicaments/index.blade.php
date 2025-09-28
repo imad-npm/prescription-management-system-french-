@@ -45,4 +45,8 @@
             </x-slot>
         </x-table>
     </x-card>
+
+    <div class="mt-6">
+        {{ $medicaments->links() }}
+    </div>
 </x-app-layout>

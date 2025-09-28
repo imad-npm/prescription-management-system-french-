@@ -28,7 +28,7 @@
                                 label="Médicament"
                                 type="select"
                                 :options="$allMedicaments->pluck('nom', 'id')->prepend('-- Sélectionner --', '')->all()"
-                                :select2="true"
+                                                                :searchable="true"
                             />
                         </div>
                         <x-form-group name="posologie" label="Posologie" type="text" />

@@ -9,7 +9,7 @@
         <form action="{{ route('consultations.store') }}" method="POST">
             @csrf
             <div class="space-y-6">
-                <x-form-group name="patient_id" label="Patient" type="select" :options="$patients->pluck('full_name', 'id')->toArray()" required>
+                <x-form-group name="patient_id" label="Patient" type="select" :options="$patients->pluck('full_name', 'id')->toArray()" :searchable="true" required>
                     <option value="">Sélectionner un patient</option>
                 </x-form-group>
 

@@ -1,11 +1,5 @@
-// resources/js/app.js
+import Alpine from 'alpinejs';
 
-import 'select2/dist/css/select2.css';
-import $ from 'jquery';
-import 'select2';
+window.Alpine = Alpine;
 
-
-// Initialisation sur DOM ready
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('Laravel + Vite : JS chargé !');
-});
+Alpine.start();

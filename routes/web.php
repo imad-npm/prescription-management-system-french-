@@ -9,6 +9,7 @@ use App\Http\Controllers\{
     OrdonnanceMedicamentController,
     MedicamentController,
     OrdonnanceTemplateController,
+    OrdonnanceTemplateMedicamentController,
     DashboardController,
     DoctorController
 };
@@ -50,6 +51,9 @@ Route::resource('ordonnances.medicaments', OrdonnanceMedicamentController::class
 Route::resource('ordonnance-templates', OrdonnanceTemplateController::class);
 Route::get('ordonnance-templates/{ordonnance_template}/data', [OrdonnanceTemplateController::class, 'data'])
     ->name('ordonnance-templates.data');
+
+// Médicaments associés à un modèle d’ordonnance (pivot)
+Route::resource('ordonnance-templates.medicaments', OrdonnanceTemplateMedicamentController::class)->except(['show']);
 
 // Profil du docteur
 Route::get('doctor', [DoctorController::class, 'edit'])->name('doctor.edit');

@@ -8,8 +8,8 @@
             @if($icon ?? false)<i class="{{ $icon }} mr-2"></i>@endif
             {!! $text !!}
         </a>
-    @elseif($type === 'button')
-        <button type="{{ $type }}" id="{{ $id }}" class="{{ $class }} bg-{{ $color }}-600 text-white px-4 py-2  rounded-md hover:bg-{{ $color }}-700 transition {{ $ml }}" {{ $confirm ? 'onclick="return confirm(' . Js::from($confirm) . ')"' : '' }}>
+    @elseif($type === 'button' || $type === 'submit')
+        <button type="{{ $type }}" id="{{ $id }}" {{ $attributes->merge(['class' => $class . ' bg-' . $color . '-600 text-white px-4 py-2 rounded-md hover:bg-' . $color . '-700 transition ' . $ml]) }} {{ $confirm ? 'onclick="return confirm(' . Js::from($confirm) . ')"' : '' }}>
             @if($icon ?? false)<i class="{{ $icon }} mr-2"></i>@endif
             {!! $text  !!}
         </button>

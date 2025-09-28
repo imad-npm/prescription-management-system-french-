@@ -23,6 +23,7 @@
         value="{{ old('medicaments.' . $index . '.id', $selectedMedicament) }}"
         required="true"
         class="medicament-select" {{-- Add a class to target with Select2 --}}
+        :select2="true" {{-- Enable Select2 for this dynamic select --}}
     />
  
     <x-form-group

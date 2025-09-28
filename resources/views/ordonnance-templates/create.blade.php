@@ -3,12 +3,17 @@
         Créer un Modèle d'Ordonnance
     </x-slot>
 
-    <h1 class="text-2xl font-bold text-neutral-800 mb-6">Créer un nouveau modèle d'ordonnance</h1>
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-neutral-800">Créer un nouveau modèle d'ordonnance</h1>
+        <a href="{{ route('ordonnance-templates.index') }}" class="text-primary-600 hover:text-primary-800 transition-colors duration-300">&larr; Retour à la liste</a>
+    </div>
 
-    <div class="bg-white p-8 rounded-lg shadow-md max-w-2xl mx-auto">
-        <form action="{{ route('ordonnance-templates.store') }}" method="POST">
+    <div class="bg-white p-8 rounded-lg shadow-md max-w-4xl mx-auto">
+        <form action="{{ route('ordonnance-templates.store') }}" method="POST" class="space-y-8">
             @csrf
-            <div class="space-y-6">
+
+            {{-- Template Details --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <x-form-group
                     name="name"
                     label="Nom du modèle"
@@ -16,94 +21,77 @@
                     value="{{ old('name') }}"
                     required="true"
                 />
-
                 <x-form-group
                     name="description"
                     label="Description"
                     type="textarea"
                     value="{{ old('description') }}"
                 />
+            </div>
 
-                <!-- Medicaments Section -->
-                <div class="mt-8">
-                    <h4 class="text-lg font-semibold text-neutral-700 mb-3">Médicaments du modèle</h4>
-                    <div id="medicaments-container" class="space-y-4">
-                        <!-- Medicament fields will be added here -->
+            {{-- Add Medicament Mini-Form --}}
+            <div class="mt-6 p-6 border border-dashed border-neutral-300 rounded-lg">
+                <h4 class="text-lg font-semibold text-neutral-700 mb-4">Ajouter un médicament</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div class="lg:col-span-2">
+                        <x-form-group
+                            name="medicament_id"
+                            label="Médicament"
+                            type="select"
+                            :options="$medicaments->pluck('nom', 'id')->prepend('-- Sélectionner --', '')->all()"
+                            :select2="true"
+                        />
                     </div>
-                    <button type="button" id="add-medicament" class="mt-4 bg-secondary-500 text-white px-4 py-2 rounded-md hover:bg-secondary-600 transition">Ajouter un Médicament</button>
+                    <x-form-group name="posologie" label="Posologie" type="text" />
+                    <x-form-group name="duree" label="Durée" type="text" />
+                    <x-form-group name="quantite" label="Quantité" type="text" value="1" />
+                </div>
+                <div class="mt-4">
+                     <x-form-group name="instructions" label="Instructions" type="textarea" />
+                </div>
+                <div class="mt-4 text-right">
+                    <x-action-button type="submit" name="add_medicament" value="1" color="secondary" text="Ajouter le Médicament" />
                 </div>
             </div>
 
-            <div class="mt-8 flex justify-end">
-                <a href="{{ route('ordonnance-templates.index') }}" class="bg-neutral-200 text-neutral-800 px-4 py-2 rounded-md hover:bg-neutral-300 transition mr-4">Annuler</a>
-                <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition">Enregistrer le Modèle</button>
+            {{-- Medicaments added to session --}}
+            @if(session('template_medicaments') && count(session('template_medicaments')) > 0)
+                <div class="mt-8">
+                    <h4 class="text-lg font-semibold text-neutral-700 mb-3">Médicaments du modèle</h4>
+                    <div class="border border-neutral-200 rounded-lg overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-neutral-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Médicament</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Posologie</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Durée</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">Quantité</th>
+                                    <th class="px-4 py-3 text-right text-xs font-medium text-neutral-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-neutral-200">
+                                @foreach(session('template_medicaments') as $medicament)
+                                    <tr class="hover:bg-neutral-50">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-neutral-900">{{ $medicament['nom'] }}</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $medicament['posologie'] ?: '-' }}</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $medicament['duree'] ?: '-' }}</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-neutral-500">{{ $medicament['quantite'] ?: '-' }}</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <button type="submit" name="remove_medicament" value="{{ $medicament['id'] }}" class="text-red-600 hover:text-red-800 font-semibold">Retirer</button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Final Submit Button --}}
+            <div class="mt-8 flex justify-end border-t border-neutral-200 pt-6">
+                 <a href="{{ route('ordonnance-templates.index') }}" class="mr-4 text-sm font-medium text-neutral-600 hover:text-neutral-800 transition-colors duration-300 self-center">Annuler</a>
+                <x-action-button type="submit" color="primary" text="Enregistrer le Modèle" />
             </div>
         </form>
     </div>
-
-    @push('scripts')
-    <script>
-        const allMedicaments = @json($medicaments);
-
-        console.log('allMedicaments:', allMedicaments); // Debugging allMedicaments
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const medicamentsContainer = document.getElementById('medicaments-container');
-            const addMedicamentButton = document.getElementById('add-medicament');
-            let medicamentIndex = 0;
-
-            function addMedicamentField(medicament = null) {
-                const medicamentData = {
-                    index: medicamentIndex,
-                    medicaments: allMedicaments, // Pass all medicaments for the select options
-                    selectedMedicament: medicament ? medicament.id : null,
-                    posologie: medicament ? medicament.posologie : '',
-                    duree: medicament ? medicament.duree : '',
-                    instructions: medicament ? medicament.instructions : '',
-                    quantite: medicament ? medicament.quantite : '1',
-                };
-
-                fetch('{{ route('components.render', ['component' => 'medicament-form-row']) }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify({
-                        component: 'medicament-form-row',
-                        data: medicamentData
-                    })
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    return response.text();
-                })
-                .then(html => {
-                    const div = document.createElement('div');
-                    div.innerHTML = html;
-                    medicamentsContainer.appendChild(div.firstElementChild);
-                    medicamentIndex++;
-
-                    // Initialize Select2 on the newly added select field
-                    $('#medicaments-container .medicament-select').last().select2({
-                        placeholder: "Sélectionner un médicament",
-                        allowClear: true,
-                        language: "fr"
-                    });
-                })
-                .catch(error => console.error('Error rendering medicament form row:', error));
-            }
-
-            addMedicamentButton.addEventListener('click', () => addMedicamentField());
-
-            medicamentsContainer.addEventListener('click', function(event) {
-                if (event.target.classList.contains('remove-medicament')) {
-                    event.target.closest('.medicament-item').remove();
-                }
-            });
-        });
-    </script>
-    @endpush
 </x-app-layout>

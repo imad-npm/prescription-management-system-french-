@@ -77,6 +77,7 @@
             filteredOptions: [],
 
             init() {
+                console.log('Initial selected value:', config.selected);
                 this.filteredOptions = this.options;
                 if (this.selectedValue) {
                     const selectedOption = this.options.find(opt => opt.id == this.selectedValue);

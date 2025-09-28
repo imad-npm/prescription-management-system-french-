@@ -27,7 +27,7 @@
                                 name="medicament_id"
                                 label="Médicament"
                                 type="select"
-                                :options="$allMedicaments->pluck('nom', 'id')->prepend('-- Sélectionner --', '')->all()"
+                                :options="$allMedicaments->pluck('nom', 'id')->all()"
                                                                 :searchable="true"
                             />
                         </div>

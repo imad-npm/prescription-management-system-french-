@@ -14,22 +14,10 @@ class PatientController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Patient::query();
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nom', 'like', '%' . $search . '%')
-                  ->orWhere('prenom', 'like', '%' . $search . '%')
-                  ->orWhere('numero_dossier', 'like', '%' . $search . '%')
-                  ->orWhere('telephone', 'like', '%' . $search . '%');
-            });
-        }
-
-        if ($dateNaissance = $request->input('date_naissance')) {
-            $query->whereDate('date_naissance', $dateNaissance);
-        }
-
-        $patients = $query->latest()->paginate(15);
+        $patients = Patient::search($request->input('search'))
+            ->dateNaissance($request->input('date_naissance'))
+            ->latest()
+            ->paginate(15);
         return view('patients.index', compact('patients'));
     }
 

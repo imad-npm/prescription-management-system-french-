@@ -9,40 +9,24 @@ use App\Http\Requests\StoreConsultationRequest;
 use App\Http\Requests\UpdateConsultationRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Services\ConsultationService;
 
 class ConsultationController extends Controller
 {
+    protected $consultationService;
+
+    public function __construct(ConsultationService $consultationService)
+    {
+        $this->consultationService = $consultationService;
+    }
+
     public function index(Request $request)
     {
-        $query = Consultation::with('patient');
-
-        // Date range search
-        $startDate = $request->input('start_date');
-        $endDate = $request->input('end_date');
-
-        if ($startDate && $endDate) {
-            $query->whereBetween('date_consultation', [$startDate, $endDate]);
-        } elseif ($startDate) {
-            $query->whereDate('date_consultation', '>=', $startDate);
-        } elseif ($endDate) {
-            $query->whereDate('date_consultation', '<=', $endDate);
-        }
-
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                // Search by motif
-                $q->where('motif', 'like', '%' . $search . '%');
-
-                // Search by patient name
-                $q->orWhereHas('patient', function ($patientQuery) use ($search) {
-                    $patientQuery->where('nom', 'like', '%' . $search . '%')
-                                 ->orWhere('prenom', 'like', '%' . $search . '%');
-                });
-            });
-        }
-
-        $consultations = $query->latest()->paginate(10);
+        $consultations = Consultation::with('patient')
+            ->dateRange($request->input('start_date'), $request->input('end_date'))
+            ->search($request->input('search'))
+            ->latest()
+            ->paginate(10);
 
         return view('consultations.index', compact('consultations'));
     }
@@ -81,46 +65,7 @@ class ConsultationController extends Controller
 
     public function update(UpdateConsultationRequest $request, Consultation $consultation)
     {
-        // 1. Update Consultation details
-        $consultation->update($request->validated());
-
-        // 2. Handle Ordonnances
-        $submittedOrdonnanceIds = collect($request->input('ordonnances', []))->pluck('id')->filter()->all();
-        $existingOrdonnanceIds = $consultation->ordonnances->pluck('id')->all();
-
-        // Ordonnances to delete
-        $ordonnancesToDelete = array_diff($existingOrdonnanceIds, $submittedOrdonnanceIds);
-        if (!empty($ordonnancesToDelete)) {
-            $consultation->ordonnances()->whereIn('id', $ordonnancesToDelete)->delete();
-        }
-
-        foreach ($request->input('ordonnances', []) as $ordonnanceData) {
-            $medicamentsToSync = [];
-            if (isset($ordonnanceData['medicaments'])) {
-                foreach ($ordonnanceData['medicaments'] as $medicamentData) {
-                    if (isset($medicamentData['medicament_id'])) {
-                        $medicamentsToSync[$medicamentData['medicament_id']] = [
-                            'posologie' => $medicamentData['posologie'] ?? null,
-                            'duree' => $medicamentData['duree'] ?? null,
-                            'instructions' => $medicamentData['instructions'] ?? null,
-                        ];
-                    }
-                }
-            }
-
-            if (isset($ordonnanceData['id'])) {
-                // Update existing ordonnance
-                $ordonnance = $consultation->ordonnances()->find($ordonnanceData['id']);
-                if ($ordonnance) {
-                    $ordonnance->update($ordonnanceData);
-                    $ordonnance->medicaments()->sync($medicamentsToSync);
-                }
-            } else {
-                // Create new ordonnance
-                $ordonnance = $consultation->ordonnances()->create($ordonnanceData);
-                $ordonnance->medicaments()->attach($medicamentsToSync);
-            }
-        }
+        $consultation = $this->consultationService->updateConsultation($consultation, $request->validated());
 
         return redirect()->route('consultations.show', $consultation)->with('success', 'Consultation mise à jour avec succès.');
     }

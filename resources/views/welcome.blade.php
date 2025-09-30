@@ -161,7 +161,7 @@
             // Chart
             const ctx = document.getElementById('consultationsChart').getContext('2d');
             const chartLabels = @json($chartLabels);
-            const chartData = @json($chartData);
+            const chartData = @json($chartValues);
             const dataType = @json($dataType);
 
             const chartConfig = {

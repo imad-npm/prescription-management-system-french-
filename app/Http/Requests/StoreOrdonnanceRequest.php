@@ -24,6 +24,7 @@ class StoreOrdonnanceRequest extends FormRequest
         return [
             'date_ordo' => ['required', 'date'],
             'notes' => ['nullable', 'string'],
+            'ordonnance_template_id' => ['nullable', 'exists:ordonnance_templates,id'],
             'medicaments' => ['nullable', 'array'],
             'medicaments.*.id' => ['required', 'exists:medicaments,id'],
             'medicaments.*.posologie' => ['nullable', 'string', 'max:255'],

@@ -28,8 +28,8 @@
                         <td class="px-6 py-4 whitespace-nowrap">{{ $ordonnance->consultation->patient->prenom }} {{ $ordonnance->consultation->patient->nom }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($ordonnance->date_ordo)->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <x-action-button type="link" :href="route('consultations.ordonnances.show', [$ordonnance->consultation, $ordonnance])" color="primary" text="Voir" class="text-primary-600 hover:text-primary-900" />
-                            <x-action-button type="link" :href="route('consultations.ordonnances.edit', [$ordonnance->consultation, $ordonnance])" color="indigo" text="Modifier" ml="ml-4" class="text-indigo-600 hover:text-indigo-900" />
+                            <x-action-button type="link" :href="route('ordonnances.show', $ordonnance)" color="primary" text="Voir" class="text-primary-600 hover:text-primary-900" />
+                            <x-action-button type="link" :href="route('ordonnances.edit', $ordonnance)" color="indigo" text="Modifier" ml="ml-4" class="text-indigo-600 hover:text-indigo-900" />
                         </td>
                     </tr>
                 @empty

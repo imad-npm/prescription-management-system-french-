@@ -14,17 +14,9 @@ class MedicamentController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Medicament::query();
-
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nom', 'like', '%' . $search . '%')
-                  ->orWhere('forme', 'like', '%' . $search . '%')
-                  ->orWhere('dosage', 'like', '%' . $search . '%');
-            });
-        }
-
-        $medicaments = $query->latest()->paginate(15);
+        $medicaments = Medicament::search($request->input('search'))
+            ->latest()
+            ->paginate(15);
         return view('medicaments.index', compact('medicaments'));
     }
 

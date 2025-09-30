@@ -1,55 +1,72 @@
 <?php
 
-use App\Http\Controllers\PatientController;
-use App\Http\Controllers\ConsultationController;
-use App\Http\Controllers\MedicamentController;
-use App\Http\Controllers\OrdonnanceController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DoctorController;
-use App\Http\Controllers\OrdonnanceTemplateController;
 use Illuminate\Support\Facades\Route;
-use App\Models\Consultation;
-use Carbon\Carbon;
-use App\Models\Patient;
-use Illuminate\Http\Request;
+use App\Http\Controllers\{
+    PatientController,
+    ConsultationController,
+    OrdonnanceController,
+    ConsultationOrdonnanceController,
+    OrdonnanceMedicamentController,
+    MedicamentController,
+    OrdonnanceTemplateController,
+    OrdonnanceTemplateMedicamentController,
+    DashboardController,
+    DoctorController
+};
 
-Route::get('/', [DashboardController::class, 'index']);
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
+// Tableau de bord
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+// Patients
 Route::resource('patients', PatientController::class);
 Route::get('patients/{patient}/history', [PatientController::class, 'history'])->name('patients.history');
 
+// Consultations (accessibles à plat + liées à un patient si besoin)
 Route::resource('consultations', ConsultationController::class);
-Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
-Route::resource('patients.consultations', ConsultationController::class);
 
+// Ordonnances liées à une consultation (création)
+Route::get('consultations/{consultation}/ordonnances/create', [ConsultationOrdonnanceController::class, 'create'])
+    ->name('consultations.ordonnances.create');
+Route::post('consultations/{consultation}/ordonnances', [ConsultationOrdonnanceController::class, 'store'])
+    ->name('consultations.ordonnances.store');
+
+// Ordonnances accessibles directement (lecture, édition, suppression)
+Route::resource('ordonnances', OrdonnanceController::class)->except(['create', 'store']);
+Route::get('ordonnances/{ordonnance}/download-pdf', [OrdonnanceController::class, 'downloadPdf'])
+    ->name('ordonnances.downloadPdf');
+
+// Médicaments disponibles globalement
 Route::resource('medicaments', MedicamentController::class);
 
+// Médicaments associés à une ordonnance (pivot)
+Route::resource('ordonnances.medicaments', OrdonnanceMedicamentController::class)->except(['show']);
+
+// Modèles d’ordonnance
 Route::resource('ordonnance-templates', OrdonnanceTemplateController::class);
-Route::get('ordonnance-templates/{ordonnance_template}/data', [OrdonnanceTemplateController::class, 'data'])->name('ordonnance-templates.data');
+Route::get('ordonnance-templates/{ordonnance_template}/data', [OrdonnanceTemplateController::class, 'data'])
+    ->name('ordonnance-templates.data');
 
-Route::get('ordonnances', [OrdonnanceController::class, 'index'])->name('ordonnances.index');
-Route::resource('ordonnances', OrdonnanceController::class)->only(['edit']);
-Route::resource('consultations.ordonnances', OrdonnanceController::class);
-Route::get('consultations/{consultation}/ordonnances/{ordonnance}/edit-medicaments', [OrdonnanceController::class, 'editMedicaments'])->name('consultations.ordonnances.editMedicaments');
-Route::put('consultations/{consultation}/ordonnances/{ordonnance}/update-medicaments', [OrdonnanceController::class, 'updateMedicaments'])->name('consultations.ordonnances.updateMedicaments');
-Route::get('consultations/{consultation}/ordonnances/{ordonnance}/download-pdf', [OrdonnanceController::class, 'downloadPdf'])->name('consultations.ordonnances.downloadPdf');
+// Médicaments associés à un modèle d’ordonnance (pivot)
+Route::resource('ordonnance-templates.medicaments', OrdonnanceTemplateMedicamentController::class)->except(['show']);
 
+// Profil du docteur
 Route::get('doctor', [DoctorController::class, 'edit'])->name('doctor.edit');
 Route::put('doctor', [DoctorController::class, 'update'])->name('doctor.update');
 
+// ⚠️ Pour tests/debug uniquement → à retirer en prod
 Route::post('/components/render', function (Illuminate\Http\Request $request) {
-    $component = $request->input('component');
+    $component = str_replace(['.', '/'], '', $request->input('component')); // sanitize
     $data = $request->input('data', []);
 
-    // Ensure the component name is safe to prevent directory traversal
-    $component = str_replace(['.', '/'], '', $component);
-
-    // Convert medicaments array to a Laravel Collection if present
     if (isset($data['medicaments']) && is_array($data['medicaments'])) {
         $data['medicaments'] = collect($data['medicaments']);
     }
 
-    // Render the component. Assuming components are in 'resources/views/components/'
-    // and named like 'medicament-form-row.blade.php'
     return view('components.' . $component, $data)->render();
 })->name('components.render');

@@ -22,11 +22,11 @@ class StoreOrdonnanceMedicamentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'medicaments' => ['required', 'array', 'min:1'],
-            'medicaments.*.id' => ['required', 'exists:medicaments,id'],
-            'medicaments.*.posologie' => ['nullable', 'string', 'max:255'],
-            'medicaments.*.duree' => ['nullable', 'string', 'max:100'],
-            'medicaments.*.instructions' => ['nullable', 'string'],
+            'medicament_id' => ['required', 'exists:medicaments,id'],
+            'posologie' => ['nullable', 'string', 'max:255'],
+            'duree' => ['nullable', 'string', 'max:100'],
+            'instructions' => ['nullable', 'string'],
+            'quantite' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -38,13 +38,10 @@ class StoreOrdonnanceMedicamentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'medicaments.required' => 'Veuillez ajouter au moins un médicament.',
-            'medicaments.array' => 'Les médicaments doivent être un tableau.',
-            'medicaments.min' => 'Veuillez ajouter au moins un médicament.',
-            'medicaments.*.id.required' => 'Le champ médicament est obligatoire.',
-            'medicaments.*.id.exists' => 'Le médicament sélectionné est invalide.',
-            'medicaments.*.posologie.max' => 'La posologie ne doit pas dépasser 255 caractères.',
-            'medicaments.*.duree.max' => 'La durée ne doit pas dépasser 100 caractères.',
+            'medicament_id.required' => 'Le champ médicament est obligatoire.',
+            'medicament_id.exists' => 'Le médicament sélectionné est invalide.',
+            'posologie.max' => 'La posologie ne doit pas dépasser 255 caractères.',
+            'duree.max' => 'La durée ne doit pas dépasser 100 caractères.',
         ];
     }
 }
